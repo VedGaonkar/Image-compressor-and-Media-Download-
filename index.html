@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <title>MediaPress — Media compressor and downloader</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="video.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="downloads.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="press" viewBox="0 0 24 24"><path d="M3 9h6V3M3 3l6 6m12 6h-6v6m6 0-6-6M3 16v5h5M21 8V3h-5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="pic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m4 18 5-5 3 3 4-6 5 6"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <header><div class="bar"><div class="brand"><span class="brand-icon"><svg class="icon"><use href="#press"/></svg></span>MediaPress</div><span class="local"><svg class="icon"><use href="#shield"/></svg>On-device processing</span></div></header>
+  <main>
+    <h1>Image &amp; video compressor<span>.</span></h1>
+    <p class="intro">Drop in your photos and videos and save smaller copies, right on your device.</p>
+    <div class="workspace">
+      <section class="drop" id="drop" aria-label="Add images and videos">
+        <div class="art" aria-hidden="true"><div class="photo back"></div><div class="photo mid"></div><div class="photo front"><div class="scene"><i></i></div></div></div>
+        <h2>Drop images and videos here</h2>
+        <p>Choose a single file or mix them in a batch.</p>
+        <button type="button" id="choose" class="primary"><svg class="icon"><use href="#plus"/></svg>Choose files</button>
+        <input type="file" id="files" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" multiple hidden>
+        <span class="filetypes">JPG · PNG · WebP <b>/</b> MP4 · M4V · WebM · MOV</span>
+      </section>
+      <section class="settings panel" aria-labelledby="settings-title">
+        <h2 id="settings-title"><svg class="icon"><use href="#settings"/></svg>Compression settings</h2>
+        <div class="setting-switch" role="group" aria-label="Settings to edit">
+          <button type="button" id="show-image" aria-controls="image-settings" aria-pressed="true">Images</button>
+          <button type="button" id="show-video" aria-controls="video-settings" aria-pressed="false">Videos</button>
+        </div>
+        <div id="image-settings">
+        <div class="setting"><div class="label-line"><label for="quality">Image quality</label><output for="quality" id="quality-value">75%</output></div>
+          <input id="quality" type="range" min="10" max="100" value="75">
+          <div class="ends"><span>Smaller file</span><span>Higher quality</span></div>
+        </div>
+        <div class="setting format"><label for="format">Output format</label><select id="format"><option value="auto">Automatic</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select><p id="format-hint">Keeps the smaller of the original and a WebP copy.</p></div>
+        </div>
+        <div id="video-settings" hidden>
+          <div class="setting format"><label for="video-quality">Video quality</label><select id="video-quality"><option value="0.35">Smaller file</option><option value="0.55" selected>Balanced</option><option value="0.8">Higher quality</option></select>
+          <p id="video-hint"></p></div>
+          <p class="timing">Keep this tab open. Each video takes about its playback time to compress.</p>
+        </div>
+      </section>
+    </div>
+    <section class="results panel" aria-labelledby="results-title">
+      <div class="result-head"><div class="heading-group"><svg class="icon"><use href="#stack"/></svg><h2 id="results-title">Your files</h2><span class="count" id="count">0</span></div>
+        <button type="button" id="download-all" class="secondary" disabled><svg class="icon"><use href="#save"/></svg>Download ZIP</button></div>
+      <div class="empty" id="empty"><span class="empty-icon"><svg class="icon"><use href="#pic"/></svg></span><div><strong>No files yet</strong><p>Your compressed files will appear here.</p></div></div>
+      <div id="rows"></div>
+      <div class="summary" id="summary" hidden></div>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section class="media panel" aria-labelledby="media-heading">
+      <div class="heading-group"><svg class="icon" aria-hidden="true"><use href="#save"/></svg><h2 id="media-heading">Download from YouTube or Instagram</h2></div>
+      <p class="media-help">Paste a public YouTube video, Short, Instagram post, or Reel.</p>
+      <form id="media-form">
+        <label>Media link<input id="media-url" type="url" placeholder="https://…" required maxlength="2048"></label>
+        <label>Save as<select id="media-kind"><option value="video">Video (MP4)</option><option value="photo">Photo</option><option value="audio">Audio</option></select></label>
+        <label id="media-video-label">Video quality<select id="media-video-quality">
+          <option value="best">Full quality</option>
+          <option value="2160">Up to 2160p (4K)</option><option value="1440">Up to 1440p</option>
+          <option value="1080">Up to 1080p</option><option value="720">Up to 720p</option>
+          <option value="480">Up to 480p</option><option value="360">Up to 360p</option>
+        </select></label>
+        <label id="media-audio-label" hidden>Audio quality<select id="media-audio-quality">
+          <option value="best">Full quality (original audio)</option><option value="320">MP3 - 320 kbps</option>
+          <option value="192">MP3 - 192 kbps</option><option value="128">MP3 - 128 kbps</option>
+          <option value="64">MP3 - 64 kbps</option>
+        </select></label>
+        <button class="primary" type="submit">Download</button>
+      </form>
+      <p id="media-hint" class="media-help" hidden>Get the video thumbnail from YouTube or the photos from an Instagram post. Multiple photos download as a ZIP. If Instagram only shares a cover image, the download contains that image.</p>
+      <p><a id="media-save" hidden>Save file</a></p>
+      <p id="media-status" class="media-help" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
